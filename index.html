@@ -22,17 +22,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #niveles button{font-size:.85em;padding:.35em 1.1em}
 #niveles button::before,#niveles button::after{content:none}
 #niveles button.on{background:linear-gradient(#f0c15a,#b0791f);color:#2c180b;text-shadow:none}
-#stats{position:absolute;top:2.5em;left:0;right:0;text-align:center;font-size:.72em;color:#f6e7c1;text-shadow:0 1px 3px #000;pointer-events:none;display:none}
+#stats{text-align:center;font-size:.72em;color:#f6e7c1;text-shadow:0 1px 3px #000;pointer-events:none;display:none}
 #share{display:none;gap:.6em;flex-wrap:wrap;justify-content:center}
 #overlay.fin #share{display:flex}
-#overlay.fin .rules,#overlay.fin #tip{display:none}
+#overlay.fin .rules,#overlay.fin #tip{display:none!important}
 #share button{font-size:.9em;padding:.5em 1.5em}
 #wa{border-color:#6fdc8c}
 #modal{display:none;position:absolute;inset:0;z-index:5;background:#0d0a1ff2;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:.6em;text-align:center;font-size:.85em}
 #modal.on{display:flex}
 #modal img{max-height:68%;max-width:90%;border-radius:8px;border:2px solid #c9973f}
-#mute,#girar{pointer-events:auto;padding:.25em .55em;font-size:1em;border-radius:50%}
-#mute::before,#mute::after,#girar::before,#girar::after{content:none}
+#overlay{padding-bottom:1.8em}
+.rules span{display:block}
+#game.ancho .rules{display:grid;grid-template-columns:auto auto;column-gap:1.6em}
+#game.ancho #lanzar{font-size:1em;padding:.5em 1.8em}
+#mute,#girar,#full{pointer-events:auto;padding:.25em .55em;font-size:1em;border-radius:50%}
+#mute::before,#mute::after,#girar::before,#girar::after,#full::before,#full::after{content:none}
 #girar{display:none}body.vert #girar{display:block}
 #tip{display:none;font-size:.8em;opacity:.9}body.vert #tip{display:block}
 #overlay{position:absolute;inset:0;background:#100c26b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;text-align:center;padding:1em}
@@ -50,17 +54,17 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:3px}
 <body>
 <div id="game">
   <canvas id="c"></canvas>
-  <div id="hud"><div class="placa">Puntos: <span id="score">0</span></div><div><span class="placa" id="lives">❤️❤️❤️</span><button id="mute" class="placa" aria-label="Sonido">🔊</button><button id="girar" class="placa" aria-label="Ver en grande">⟳</button></div></div>
+  <div id="hud"><div class="placa">Puntos: <span id="score">0</span></div><div><span class="placa" id="lives">❤️❤️❤️</span><button id="mute" class="placa" aria-label="Sonido">🔊</button><button id="girar" class="placa" aria-label="Ver en grande">⟳</button><button id="full" class="placa" aria-label="Pantalla completa">⛶</button></div></div>
   <button id="lanzar">Lanzar ⚽</button>
   <div id="overlay">
-    <div id="stats"></div>
     <h1>El 10 en Escoba</h1>
     <p id="msg">Arrastrá el dedo para volar y tocá Lanzar para tirar la pelota. El Capitán va adelante del dedo, así no lo tapás.</p>
-    <div class="rules">⚽ Embocá la pelota en los aros: +10, +20 y +30 (el más lejano vale más)<br>🪽 Atrapá la pelota alada: +50<br>⚫ Esquivá las bolas negras del rival: −1 vida<br>🛡️ El rival bloquea tus tiros: apuntá cuando se mueva</div>
+    <div class="rules"><span>⚽ Embocá en los aros: +10, +20, +30 (más lejos, más puntos)</span><span>🪽 Atrapá la pelota alada: +50</span><span>⚫ Esquivá las bolas negras: −1 vida</span><span>🛡️ El rival bloquea tus tiros</span></div>
     <p id="tip">Tip: tocá ⟳ arriba para ver el juego en grande, sin girar el celular.</p>
     <div id="niveles"><button data-n="facil">Fácil</button><button data-n="medio">Medio</button><button data-n="dificil">Difícil</button></div>
     <div id="share"><button id="wa">Desafiar por WhatsApp</button><button id="img">Imagen para redes</button></div>
     <button id="start">Alzar vuelo</button>
+    <div id="stats"></div>
   </div>
 <div id="by">By Matías Brizzio</div>
 <div id="modal"><img id="shot" alt="Mi puntaje"><p>Mantené apretada la imagen para guardarla o compartirla</p><button id="cerrar">Cerrar</button></div>
@@ -86,7 +90,7 @@ function resize(){
   game.style.width=aw+'px';game.style.height=bh+'px';game.classList.toggle('rot',rot);
   const d=Math.min(devicePixelRatio||1,2);
   c.width=aw*d;c.height=bh*d;ctx.setTransform(c.width/W,0,0,c.width/W,0,0);
-  game.style.fontSize=Math.max(15,aw/W*22)+'px';
+  const an=aw/bh>=1.6;game.classList.toggle('ancho',an);game.style.fontSize=Math.min(Math.max(15,aw/W*22),bh/(an?23:28))+'px';
   if(hoops)hoops.forEach((h,i)=>{h.x=W-OFF[i];h.amp=Math.min(H/2-h.r-70,200)});
 }
 function reset(){
@@ -118,6 +122,8 @@ const sfx={
 };
 $('mute').onclick=()=>{mudo=!mudo;$('mute').textContent=mudo?'🔇':'🔊'};
 $('girar').onclick=()=>{rot=!rot;resize()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){}};
+if(!document.fullscreenEnabled)$('full').style.display='none';
 
 function apuntar(e){
   if(!run)return;
